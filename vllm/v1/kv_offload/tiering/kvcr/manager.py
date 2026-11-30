@@ -115,6 +115,9 @@ def _resolve_policy(name: str | None) -> KVCachePolicy | None:
     return policy_type()
 
 
+_UNSERVED_BLOCKS_METRIC = "kvcr_unserved_blocks"
+
+
 def _vllm_metric_name(name: str) -> str:
     return f"vllm:{name}"
 
@@ -132,6 +135,10 @@ def _kvcr_metric_definitions() -> dict[str, OffloadingMetricMetadata]:
         _vllm_metric_name(TRANSFER_BLOCKS_METRIC): OffloadingCounterMetadata(
             documentation="KV blocks transferred by successful KVCR operations.",
             labelnames=("operation",),
+        ),
+        _vllm_metric_name(_UNSERVED_BLOCKS_METRIC): OffloadingCounterMetadata(
+            documentation="KV blocks KVCR did not deliver, by reason.",
+            labelnames=("scope", "reason"),
         ),
         _vllm_metric_name(STATE_METRIC): OffloadingGaugeMetadata(
             documentation="Current KVCR metadata and operation counts.",
